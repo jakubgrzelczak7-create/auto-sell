@@ -75,3 +75,43 @@ public class AutoSellMod implements ClientModInitializer {
         return false;
     }
 }
+package pl.autosell;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.screen.GenericContainerScreenHandler;
+import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+
+public class AutoSellMod implements ClientModInitializer {
+    private static final Item SELL_ITEM = Items.MELON_SLICE;
+    private static final int DELAY_TICKS = 20; // 1 sekunda miedzy akcjami
+
+    private boolean enabled = false;
+    private boolean keyWasDown = false;
+    private int timer = 0;
+    private int step = 0; // 0 = zboze, 1 = nastepna strona, 2 = sprzedaz
+    private int fails = 0;
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+    }
+
+    private void tick(MinecraftClient client) {
+        if (client.player == null || client.interactionManager == null) {
+            enabled = false;
+            return;
+        }
+
+        boolean keyDown = InputUtil.isKeyPressed(client.getWindow().getHandle(), GLFW.GLFW_KEY_F8);
+        if (keyDown && !keyWasDown) {
+            enabled = !enabled;
+            step = 0;
+            fails = 0;
