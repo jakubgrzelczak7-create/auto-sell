@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class AutoSellMod implements ClientModInitializer {
     private static final Item SELL_ITEM = Items.MELON_SLICE;
-    private static final int DELAY_TICKS = 20; // 1 sekunda miedzy akcjami
+    private static final int DELAY_TICKS = 8; // 1 sekunda miedzy akcjami
 
     private boolean enabled = false;
     private boolean keyWasDown = false;
